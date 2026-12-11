@@ -1819,6 +1819,14 @@ def gguf_quant_weights_iterator(
                 weight_type_name = name.replace("weight", "qweight_type")
                 yield weight_type_name, torch.tensor(weight_type)
 
+    def _gguf_weight_to_tensor(weight, weight_type_name: str) -> torch.Tensor:
+        tensor = torch.tensor(weight)
+        if weight_type_name == "BF16" and tensor.dtype != torch.bfloat16:
+            return tensor.view(torch.bfloat16)
+        if weight_type_name == "F16" and tensor.dtype != torch.float16:
+            return tensor.view(torch.float16)
+        return tensor
+
     # Second pass: yield actual weights
     for tensor in reader.tensors:
         weight = tensor.data
@@ -1851,17 +1859,16 @@ def gguf_quant_weights_iterator(
                         else:
                             hf_name = f"model.layers.{layer_id}.mlp.experts.{expert_id}.{hf_weight_name}.weight"
 
-                        yield hf_name, torch.tensor(expert_weight)
+                        yield hf_name, _gguf_weight_to_tensor(
+                            expert_weight, weight_type.name
+                        )
         elif tensor_name in gguf_to_hf_name_map:
             # Normal weight handling
             name = gguf_to_hf_name_map[tensor_name]
 
             if weight_type.name != "F32":
                 name = name.replace("weight", "qweight")
-            param = torch.tensor(weight)
-            if weight_type == gguf.GGMLQuantizationType.BF16:
-                # gguf-py exposes BF16 data as raw bytes.
-                param = param.view(torch.bfloat16)
+            param = _gguf_weight_to_tensor(weight, weight_type.name)
             yield name, param
 
 
