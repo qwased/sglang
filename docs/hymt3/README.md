@@ -24,7 +24,7 @@ The goal is a reproducible single source tree for continued 16 GB-VRAM tuning on
 | Peak VRAM | 15945 MiB | 16061 / 16303 MiB |
 
 Stage 6 is accepted with `SGLANG_GGUF_PREFILL_MODE=a8` retained as a fallback.
-See `/home/yangz/hymt3/GGUF_IQ2_PERF_OPT.md` and `/home/yangz/hymt3/reports/`
+See `/home/yangz/hymt3/docs/performance/GGUF_IQ2_PERF_OPT.md` and `/home/yangz/hymt3/reports/`
 for the full logs.
 
 ## What is in the tree
